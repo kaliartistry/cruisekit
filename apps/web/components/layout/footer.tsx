@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Ship } from "lucide-react";
+import Image from "next/image";
 import AppHandoff from "@/components/shared/app-handoff";
 
 const FOOTER_COLUMNS = [
@@ -77,7 +77,7 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         {/* Brand row */}
         <div className="mb-10 flex items-center gap-2.5">
-          <Ship className="h-6 w-6 text-teal" strokeWidth={2} />
+          <Image src="/cruisekit_square.png" alt="" width={24} height={24} className="shrink-0 rounded-md" />
           <span className="text-lg font-bold tracking-tight font-sans">
             CruiseKit
           </span>

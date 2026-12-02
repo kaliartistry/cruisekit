@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Ship,
   Menu,
   X,
   DollarSign,
@@ -182,7 +181,7 @@ export default function Navbar() {
           href="/"
           className="flex min-h-12 items-center gap-2.5 transition-opacity hover:opacity-80"
         >
-          <Ship className="h-7 w-7 text-teal" strokeWidth={2} />
+          <Image src="/cruisekit_square.png" alt="" width={28} height={28} className="shrink-0 rounded-md" />
           <span className="text-lg font-bold tracking-tight text-navy font-sans">
             CruiseKit
           </span>
