@@ -43,14 +43,48 @@ export function fareBannerVisible(deals: FareDisplayDeal[], now: Date | null): b
 }
 
 /**
- * The cruise line's own public page for this sailing. Every sourceUrl in the
- * catalog is already the line's sailing-specific URL (ship and dates in the
- * query), so it is the pre-filled link; directLink is the fallback. A plain
- * user-clicked link: CruiseKit never fetches it.
+ * The cruise line's own public page for this sailing: sourceUrl first, then
+ * directLink. A plain user-clicked link: CruiseKit never fetches it.
  */
 export function todaysPriceUrl(deal: FareDisplayDeal): string | null {
   const url = deal.sourceUrl || deal.directLink || null;
   return url && /^https:\/\//.test(url) ? url : null;
+}
+
+/**
+ * True only when the URL itself carries both the ship and the sail date in a
+ * shape we know the line's public search reads. HTTPS alone proves nothing,
+ * so any other URL gets the plain provider-handoff copy.
+ */
+export function urlPrefillsShipAndDate(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:") return false;
+  const host = parsed.hostname.replace(/^www\./, "");
+  if (host === "carnival.com" && parsed.pathname === "/booking") {
+    // ?shipCode=VA&sailDate=08222026
+    const ship = parsed.searchParams.get("shipCode") ?? "";
+    const date = parsed.searchParams.get("sailDate") ?? "";
+    return /^[A-Z0-9]{1,4}$/.test(ship) && /^\d{8}$/.test(date);
+  }
+  if (host === "hollandamerica.com" && parsed.pathname.endsWith("/find-a-cruise")) {
+    // ?departDate:[2026-05-23T00:00:00Z TO ...]&ships:(Eurodam)
+    const query = decodeURIComponent(parsed.search);
+    return /departDate:\[\d{4}-\d{2}-\d{2}T/.test(query) && /ships:\([^)]+\)/.test(query);
+  }
+  return false;
+}
+
+/** Sheet copy: the prefill promise only when the URL proves ship and dates. */
+export function todaysPriceSheetText(deal: FareDisplayDeal): string {
+  const url = todaysPriceUrl(deal);
+  return url && urlPrefillsShipAndDate(url)
+    ? `We'll open ${deal.cruiseLine} with your ship and dates filled in.`
+    : `We'll open ${deal.cruiseLine}'s site so you can check the latest price.`;
 }
 
 /** "Dec 6" in UTC. */

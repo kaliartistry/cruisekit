@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils/cn";
 import {
   dealFareState,
   freshFareLine,
+  todaysPriceSheetText,
   todaysPriceUrl,
   typicalRangeLine,
   usePageLoadNow,
@@ -15,7 +16,10 @@ import {
 
 const EXTERNAL_REL = "noopener noreferrer";
 
-/** Sheet: "We'll open <line> with your ship and dates filled in" + Continue. */
+/**
+ * Sheet + Continue. Says "with your ship and dates filled in" only when the URL
+ * proves both; otherwise plain handoff copy (see todaysPriceSheetText).
+ */
 export function TodaysPriceSheet({
   deal,
   open,
@@ -31,9 +35,7 @@ export function TodaysPriceSheet({
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle>Get today&apos;s price</DialogTitle>
-          <DialogDescription>
-            We&apos;ll open {deal.cruiseLine} with your ship and dates filled in.
-          </DialogDescription>
+          <DialogDescription>{todaysPriceSheetText(deal)}</DialogDescription>
         </DialogHeader>
         {url && (
           <a

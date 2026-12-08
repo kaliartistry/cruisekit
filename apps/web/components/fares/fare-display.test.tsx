@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import FarePriceSpot, { TodaysPriceSheet } from "./fare-price-spot";
 import { BEFORE_YOU_BOOK_ITEMS, BeforeYouBookChecklist, FARE_BANNER_TEXT } from "./fare-notices";
-import { dealFareState, fareBannerVisible, freshFareLine, todaysPriceUrl, typicalRangeLine, type FareDisplayDeal } from "@/lib/fares/display";
+import { dealFareState, fareBannerVisible, freshFareLine, todaysPriceSheetText, todaysPriceUrl, typicalRangeLine, urlPrefillsShipAndDate, type FareDisplayDeal } from "@/lib/fares/display";
 import ContentSections from "@/app/pillar-cards";
 
 const now = new Date("2026-12-08T14:00:00Z");
@@ -48,6 +48,26 @@ describe("fare display states (72 hours, computed at page load)", () => {
   it("Continue link is the line's own sailing URL", () => {
     expect(todaysPriceUrl(deal())).toBe(deal().sourceUrl);
     expect(todaysPriceUrl(deal({ sourceUrl: "" , directLink: "https://www.ncl.com/x" }))).toBe("https://www.ncl.com/x");
+  });
+  it("sheet promises ship and dates only when the URL proves both", () => {
+    const carnival = "https://www.carnival.com/booking?embkCode=MSY&shipCode=VA&sailingID=22085&sailDate=08222026&numGuests=2";
+    const hal = "https://www.hollandamerica.com/en/us/find-a-cruise?departDate:%5B2026-05-23T00%3A00%3A00Z%20TO%202026-05-23T00%3A00%3A00Z%5D&ships:(Eurodam)";
+    expect(urlPrefillsShipAndDate(carnival)).toBe(true);
+    expect(urlPrefillsShipAndDate(hal)).toBe(true);
+    expect(todaysPriceSheetText(deal({ sourceUrl: carnival }))).toBe("We'll open Carnival Cruise Line with your ship and dates filled in.");
+    // Missing either value, or an unknown shape: no prefill promise.
+    expect(urlPrefillsShipAndDate("https://www.carnival.com/booking?shipCode=VA")).toBe(false);
+    expect(urlPrefillsShipAndDate("https://www.carnival.com/booking?sailDate=08222026")).toBe(false);
+    expect(urlPrefillsShipAndDate("https://www.hollandamerica.com/en/us/find-a-cruise?ships:(Eurodam)")).toBe(false);
+    expect(urlPrefillsShipAndDate("http://www.carnival.com/booking?shipCode=VA&sailDate=08222026")).toBe(false);
+  });
+  it("generic HTTPS fallback: Continue still offered, plain handoff copy, no ship/date promise", () => {
+    const generic = deal({ sourceUrl: "", directLink: "https://www.example-line.com/cruises" });
+    expect(todaysPriceUrl(generic)).toBe("https://www.example-line.com/cruises");
+    expect(urlPrefillsShipAndDate("https://www.example-line.com/cruises")).toBe(false);
+    expect(todaysPriceSheetText(generic)).toBe("We'll open Carnival Cruise Line's site so you can check the latest price.");
+    expect(todaysPriceSheetText(generic)).not.toMatch(/ship|dates/);
+    expect(renderToStaticMarkup(<FarePriceSpot deal={generic} />)).toContain("Get today&#x27;s price");
   });
   it("banner follows the >10% rule", () => {
     const fresh = Array.from({ length: 9 }, () => deal({ priceLastChecked: hoursAgo(1) }));
@@ -129,7 +149,7 @@ describe("link targets", () => {
     // Radix portals do not render on the server; assert on the sheet source contract.
     expect(renderToStaticMarkup(<TodaysPriceSheet deal={deal()} open={false} onOpenChange={() => {}} />)).toBe("");
     const src = readFileSync(resolve(__dirname, "fare-price-spot.tsx"), "utf8");
-    expect(src).toMatch(/We&apos;ll open \{deal\.cruiseLine\} with your ship and dates filled in\./);
+    expect(src).toContain("<DialogDescription>{todaysPriceSheetText(deal)}</DialogDescription>");
     expect(src).toMatch(/href=\{url\}\s+target="_blank"\s+rel=\{EXTERNAL_REL\}/);
   });
   it.each(["app/pillar-cards.tsx", "app/cruises/cruise-search.tsx", "components/fares/fare-price-spot.tsx"])(
