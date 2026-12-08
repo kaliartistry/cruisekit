@@ -18,14 +18,13 @@ import { CRUISE_LINES } from "@cruise/shared/constants";
 import { CRUISE_LINE_COSTS } from "@/lib/data/cruise-costs";
 import CruiseLineLogo from "@/components/shared/cruise-line-logo";
 import { getTopDealsByRegion, DEAL_STATS } from "@/lib/data/real-deals";
-import { fareFreshness, priceBasisLabel } from "@/lib/format/confidence";
-import { fareCheckLabel } from "@/lib/data/fare-verification";
 import { getDealImage } from "@/lib/data/port-images";
 import {
   confidenceLabel,
   confidenceBadgeClass,
-  formatLastVerified,
 } from "@/lib/format/confidence";
+import FarePriceSpot from "@/components/fares/fare-price-spot";
+import { FareFreshnessBanner } from "@/components/fares/fare-notices";
 
 /* Port images and getDealImage imported from @/lib/data/port-images */
 
@@ -206,11 +205,7 @@ export default function ContentSections() {
                 </h2>
               </div>
               <p className="text-sm text-gray-500">
-                Curated sailing fares from {DEAL_STATS.cruiseLines.length} lines &middot; {DEAL_STATS.totalDeals} sailings
-                {DEAL_STATS.priceLastChecked
-                  ? ` · Latest price check ${formatLastVerified(DEAL_STATS.priceLastChecked)}`
-                  : " · Price check dates unverified"}{" "}
-                &middot; See the{" "}
+                Curated sailings from {DEAL_STATS.cruiseLines.length} lines &middot; {DEAL_STATS.totalDeals} sailings &middot; See the{" "}
                 <span className="font-semibold text-navy">true cost</span> with our calculator
               </p>
             </div>
@@ -223,6 +218,8 @@ export default function ContentSections() {
             </Link>
           </div>
 
+          <FareFreshnessBanner deals={REAL_TRENDING} className="mb-4" />
+
           <div className="relative">
             {/* Scroll fade indicators */}
             <div className="pointer-events-none absolute right-0 top-0 bottom-4 w-16 bg-gradient-to-l from-white to-transparent z-10" />
@@ -232,10 +229,10 @@ export default function ContentSections() {
             {REAL_TRENDING.map((deal) => {
               const line = CRUISE_LINES.find((l) => l.id === deal.cruiseLineId);
               return (
+                <div key={deal.id} className="relative flex-shrink-0 w-[280px] sm:w-[300px] snap-start">
                 <Link
-                  key={deal.id}
                   href={`/calculator?line=${deal.cruiseLineId}&duration=${deal.duration}&adults=2${deal.departureDate ? `&month=${monthIndexFromDateOnly(deal.departureDate)}` : ""}`}
-                  className="group flex-shrink-0 w-[280px] sm:w-[300px] snap-start rounded-xl border border-gray-200 bg-white shadow-[var(--shadow-sm)] transition-all hover:shadow-[var(--shadow-lg)] hover:-translate-y-1 overflow-hidden"
+                  className="group block h-full rounded-xl border border-gray-200 bg-white shadow-[var(--shadow-sm)] transition-all hover:shadow-[var(--shadow-lg)] hover:-translate-y-1 overflow-hidden"
                 >
                   {/* Ship image area */}
                   <div
@@ -253,21 +250,6 @@ export default function ContentSections() {
                     />
                     {/* Dark gradient overlay for text readability */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/30" />
-                    {/* Price badge — planning fare from the source data */}
-                    <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm rounded-lg px-2.5 py-1.5 shadow">
-                      <p className="font-price text-[10px] text-gray-400 uppercase tracking-wider">From</p>
-                      <p className="font-price text-xl font-bold text-navy leading-tight">
-                        {deal.startingPrice !== null
-                          ? `${deal.currency} ${deal.startingPrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                          : "See site"}
-                      </p>
-                      <p className="font-price text-[9px] text-gray-500 leading-tight">
-                        {priceBasisLabel(deal.priceBasis) || "Fare unit unverified"}
-                      </p>
-                      <p className="font-price text-[9px] text-gray-400 leading-tight">
-                        {deal.taxesAndFeesIncluded ? "taxes/fees recorded included" : "tax inclusion unverified"}
-                      </p>
-                    </div>
                     {/* Duration badge */}
                     <div className="absolute top-3 left-3 bg-navy/80 text-white text-xs font-bold px-2 py-1 rounded-md">
                       {deal.duration} nights
@@ -324,10 +306,6 @@ export default function ContentSections() {
                           {confidenceLabel(deal.confidence)}
                         </span>
                       </div>
-                      <p className="mt-1 text-[10px] text-gray-400 leading-snug">
-                        {fareFreshness(deal.priceLastChecked) === "recent" ? "Recently checked" : "Stale / unverified — historical fare"}. {fareCheckLabel(deal.priceLastChecked, deal.lastVerified, deal.nextPriceCheckAt)} Confirm current price and availability on {deal.cruiseLine} before booking.
-                      </p>
-                      {deal.priceQuoteBasis && <p className="text-[10px] text-gray-400">Observed quote: {deal.priceQuoteBasis}</p>}
                       <div className="flex items-center justify-between mt-2">
                         {deal.departureDate && (
                           <p className="text-xs text-gray-400">
@@ -342,6 +320,11 @@ export default function ContentSections() {
                     </div>
                   </div>
                 </Link>
+                {/* Price spot sits outside the card link so its button is not nested in an anchor. */}
+                <div className="absolute top-3 right-3 z-20">
+                  <FarePriceSpot deal={deal} freshClassName="rounded-lg bg-white/95 px-2.5 py-1.5 shadow backdrop-blur-sm" />
+                </div>
+                </div>
               );
             })}
           </div>

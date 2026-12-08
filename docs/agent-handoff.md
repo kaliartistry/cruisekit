@@ -1,5 +1,21 @@
 # CruiseKit Shared Agent Handoff — Web and Backend
 
+## 2026-12-08 — fare trust fix drafted (ops-board #97), not merged
+
+Draft PR on branch `claude/admiring-dirac-eimdil` from main `70fd3796`. New
+shared module `shared/fares/fare-display-state.mjs` (`fareDisplayState`) is the
+single rule for showing a fare number: verified within 72 hours of page load,
+and never for policy `access: "blocked"` lines. The web cards, My Trips,
+calculator prefill and `scripts/data-freshness-report.mjs` all import it. The
+daily gate now fails only when a shown number is over 72 hours old or a blocked
+line would render a number; on current main data it is green (264 sailings,
+0 numbers shown). `data-automation.yml` daily job has an optional
+healthchecks.io ping that skips when `HEALTHCHECKS_PING_URL` is unset; no
+secret or account exists yet. Ledger cadence, seed data and provider access are
+unchanged. Overlaps draft PR #84 in `calculator-form.tsx` (one line),
+`package.json` (test list) and `data-freshness-report.mjs`. Merge and release
+need Kali's go via Grokley.
+
 ## 2026-11-22 — price-fact recheck drafted, not published
 
 Kali approved a price-fact refresh in his own words at 12:43 AM ET on
