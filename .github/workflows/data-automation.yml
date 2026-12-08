@@ -69,6 +69,23 @@ jobs:
         with:
           name: cruisekit-daily-data-reports
           path: data/reports/
+      # Alert-only (ops-board #97 Part B). Pings healthchecks.io when the repo
+      # secret HEALTHCHECKS_PING_URL is set; skips quietly when it is not.
+      # Never changes the freshness gate's result or the job's failure below.
+      - name: Ping healthchecks.io (optional)
+        if: always()
+        continue-on-error: true
+        env:
+          HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
+          FRESHNESS_OUTCOME: ${{ steps.freshness.outcome }}
+        run: |
+          if [ -z "${HEALTHCHECKS_PING_URL}" ]; then
+            echo "HEALTHCHECKS_PING_URL not set; skipping ping."
+            exit 0
+          fi
+          url="${HEALTHCHECKS_PING_URL%/}"
+          if [ "${FRESHNESS_OUTCOME}" != "success" ]; then url="${url}/fail"; fi
+          curl -fsS -m 10 --retry 3 -o /dev/null "${url}" || echo "healthchecks.io ping failed; ignoring."
       - name: Fail when published fare data is stale
         if: steps.freshness.outcome == 'failure'
         run: exit 1

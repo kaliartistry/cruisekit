@@ -11,6 +11,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { currentUtcDateOnly, daysBetween, formatDateOnly } from "./lib/date.mjs";
 import { ledgerProblems } from "./lib/fare-verification.mjs";
+import { evaluateShownFares } from "./lib/fare-display-gate.mjs";
+import { fareDisplayState } from "../shared/fares/fare-display-state.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const reportDir = resolve(repoRoot, "data/reports");
@@ -78,11 +80,11 @@ function formatFindings(findings) {
 function markdownCruiseLineRows(rows) {
   if (rows.length === 0) return "- None\n";
   return [
-    "| Cruise line | Public sailings | Stale quotes | Unverified quotes | Oldest record review | Latest record review | Latest price check |",
-    "| --- | ---: | ---: | ---: | --- | --- | --- |",
+    "| Cruise line | Public sailings | Shown price numbers | Get today's price | Blocked line | Shown numbers over 72h | Unverified quotes | Oldest record review | Latest record review | Latest price check |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
     ...rows.map(
       (row) =>
-        `| ${row.cruiseLine} | ${row.publicSailings} | ${row.stalePublicSailings} | ${row.unverifiedPublicFares} | ${row.oldestLastVerified ?? "n/a"} | ${row.latestLastVerified ?? "n/a"} | ${row.latestPriceCheck ?? "unverified"} |`,
+        `| ${row.cruiseLine} | ${row.publicSailings} | ${row.shownPriceNumbers} | ${row.getTodaysPriceFares} | ${row.blockedLineFares} | ${row.stalePublicSailings} | ${row.unverifiedPublicFares} | ${row.oldestLastVerified ?? "n/a"} | ${row.latestLastVerified ?? "n/a"} | ${row.latestPriceCheck ?? "unverified"} |`,
     ),
   ].join("\n") + "\n";
 }
@@ -133,37 +135,34 @@ async function main() {
   const lineCounts = countBy(publicSailings, (sailing) => sailing.cruiseLine);
   const sailingsByLine = new Map();
 
+  const runAt = new Date();
+  const checkedAtFor = (sailing) => (provenanceErrors.length ? null : fareLedger.entries[sailing.id]?.lastSuccessfulVerification ?? null);
   for (const sailing of publicSailings) {
     const line = sailing.cruiseLine ?? "unknown";
     const records = sailingsByLine.get(line) ?? [];
     records.push(sailing);
     sailingsByLine.set(line, records);
-
-    const checked = provenanceErrors.length ? null : fareLedger.entries[sailing.id]?.lastSuccessfulVerification;
-    const age = checked ? (Date.now() - Date.parse(checked)) / 86400000 : null;
-    if (age == null) {
-      addFinding(blockers, "blocker", sailing.id ?? "unknown", `No confirmed exact-context price observation. Legacy record review ${sailing.lastVerified} is not a verified fare check.`, { cruiseLine: line, unverifiedFare: true });
-      continue;
-    }
-    if (age > maxPublicAgeDays) {
-      addFinding(
-        blockers,
-        "blocker",
-        sailing.id,
-        `Price checked ${checked} is ${age.toFixed(2)} days old; max allowed is ${maxPublicAgeDays} days.`,
-        { cruiseLine: line, ageDays: age },
-      );
-    }
+  }
+  // Part C (ops-board #97): only fares the site shows as a number count, and
+  // each must be verified within 72 hours. "Get today's price" fares and all
+  // blocked-line sailings are not counted. Same shared module as the UI.
+  const shownFares = evaluateShownFares(publicSailings, checkedAtFor, farePolicy, runAt);
+  for (const finding of shownFares.blockers) {
+    const { id, message, ...extra } = finding;
+    addFinding(blockers, "blocker", id, message, extra);
   }
 
   const byCruiseLine = [...sailingsByLine.entries()]
     .map(([cruiseLine, records]) => {
-      const ages = records.map(record => { const checked = fareLedger.entries[record.id]?.lastSuccessfulVerification; return checked ? (Date.now() - Date.parse(checked)) / 86400000 : null; });
+      const states = records.map(record => fareDisplayState({ cruiseLine: record.cruiseLine, startingPrice: record.startingPrice, priceLastChecked: checkedAtFor(record) }, farePolicy, runAt));
       return {
         cruiseLine,
         publicSailings: records.length,
-        stalePublicSailings: ages.filter((age) => age != null && age > maxPublicAgeDays).length,
-        unverifiedPublicFares: ages.filter(age => age == null).length,
+        shownPriceNumbers: states.filter(state => state === "fresh-number").length,
+        getTodaysPriceFares: states.filter(state => state === "cta").length,
+        blockedLineFares: states.filter(state => state === "blocked-cta").length,
+        stalePublicSailings: shownFares.blockers.filter(finding => finding.cruiseLine === cruiseLine && !finding.blockedLineNumber).length,
+        unverifiedPublicFares: records.filter(record => !checkedAtFor(record)).length,
         latestPriceCheck: latestDate(records.map(r => fareLedger.entries[r.id]?.lastSuccessfulVerification)),
         oldestLastVerified: oldestDate(records.map((record) => record.lastVerified)),
         latestLastVerified: latestDate(records.map((record) => record.lastVerified)),
@@ -232,12 +231,17 @@ async function main() {
     thresholds: {
       maxPublicAgeDays,
       maxIngestAgeDays,
+      maxShownFareAgeHours: 72,
     },
     manifestGeneratedAt: manifest.generatedAt,
     counts: {
       publicSailings: publicSailings.length,
-      stalePublicSailings: blockers.filter((finding) => finding.ageDays != null).length,
-      unverifiedPublicFares: blockers.filter(finding => finding.unverifiedFare).length,
+      shownPriceNumbers: shownFares.counts.shownNumbers,
+      getTodaysPriceFares: shownFares.counts.cta,
+      blockedLineFares: shownFares.counts.blockedCta,
+      stalePublicSailings: blockers.filter((finding) => finding.ageHours !== undefined).length,
+      blockedLineNumbers: blockers.filter((finding) => finding.blockedLineNumber).length,
+      unverifiedPublicFares: publicSailings.filter((sailing) => !checkedAtFor(sailing)).length,
       weeklyWatchlistSources: watchlistRows.length,
       blockers: blockers.length,
       warnings: warnings.length,
@@ -256,14 +260,18 @@ Generated: ${report.generatedAt}
 
 Current date: ${report.currentDate}
 
-Production freshness threshold: ${maxPublicAgeDays} days.
+Production freshness threshold: ${maxPublicAgeDays} days (ledger cadence). Every price the site shows as a number must be verified within 72 hours; "Get today's price" fares and blocked-line sailings are not counted.
 
 ## Summary
 
 | Metric | Count |
 | --- | ---: |
 | Public sailings | ${report.counts.publicSailings} |
-| Stale public sailings | ${report.counts.stalePublicSailings} |
+| Shown price numbers | ${report.counts.shownPriceNumbers} |
+| Get today's price fares | ${report.counts.getTodaysPriceFares} |
+| Blocked-line fares | ${report.counts.blockedLineFares} |
+| Shown numbers over 72h | ${report.counts.stalePublicSailings} |
+| Blocked lines rendering a number | ${report.counts.blockedLineNumbers} |
 | Unverified public fares | ${report.counts.unverifiedPublicFares} |
 | Weekly watchlist sources | ${report.counts.weeklyWatchlistSources} |
 | Blockers | ${report.counts.blockers} |
