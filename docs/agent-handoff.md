@@ -1,5 +1,16 @@
 # CruiseKit Shared Agent Handoff — Web and Backend
 
+## 2026-12-20 — Carnival gratuity facts rechecked on PR #92; CI still blocked
+
+On branch `claude/admiring-dirac-eimdil`, the two Carnival gratuity facts were
+rechecked against `https://www.carnival.com/help/gratuities-on-carnival`.
+Official page text: standard staterooms `$17.00 USD per day`, suites
+`$19.00 USD per day`. Amounts unchanged. `retrievedAt` is `2026-12-20` and
+`recheckBy` is `2027-03-20` (the previous 90-day cadence). Main is still
+`70fd3796`. Twenty-seven other material facts with `recheckBy: 2026-12-09`
+remain overdue and still fail `price-facts.test.ts`; they were left untouched.
+No merge and no deploy.
+
 ## 2026-12-08 — fare trust fix drafted (ops-board #97), not merged
 
 Draft PR on branch `claude/admiring-dirac-eimdil` from main `70fd3796`. New
