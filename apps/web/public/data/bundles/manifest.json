@@ -33,8 +33,8 @@
     },
     "mobileDeals": {
       "path": "mobile/deals.json",
-      "bytes": 492695,
-      "sha256": "bff624855cb009bf14b3c9b5b5fd0f64e19de38cf2ea4899fb325c18a45f4c49",
+      "bytes": 496915,
+      "sha256": "8c4af024371a5dd5cc4535176d709426935fd55d07f5cbb5449c0eaa2ee1821e",
       "records": 422
     },
     "fareVerifications": {

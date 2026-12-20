@@ -215,7 +215,7 @@ function dealBadges(s: Sailing): string[] {
   if (hasFreshFare(s) && Number.isFinite(s.startingPrice) && (s.startingPrice ?? 0) <= 350) badges.push("Low price");
   if (s.nights >= 3 && s.nights <= 5) badges.push("Short cruise");
   if (s.nights === 7) badges.push("7-night");
-  if (s.confidence === "itinerary_verified_price_check_required") badges.push("Price check required");
+  if (s.confidence === "itinerary_verified_price_check_required") badges.push("Live fare from the cruise line");
   return badges.slice(0, 3);
 }
 
