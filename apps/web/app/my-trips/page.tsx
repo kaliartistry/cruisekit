@@ -24,6 +24,8 @@ import {
 import { cn } from "@/lib/utils/cn";
 import type { SavedDealData } from "@/components/shared/heart-button";
 import { buildCalculatorHref } from "./calculator-link";
+import FarePriceSpot from "@/components/fares/fare-price-spot";
+import { getDealById } from "@/lib/data/real-deals";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -53,6 +55,7 @@ function SavedDealCard({
   };
 
   const calcHref = buildCalculatorHref(deal);
+  const currentDeal = getDealById(deal.id);
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-[var(--shadow-sm)] transition-all hover:shadow-[var(--shadow-lg)] sm:flex-row">
@@ -74,15 +77,8 @@ function SavedDealCard({
                 </p>
               </div>
             </div>
-            <div className="text-right shrink-0">
-              <p className="text-[10px] uppercase tracking-wider text-gray-400">
-                from
-              </p>
-              <p className="font-price text-lg font-bold text-coral">
-                ${deal.fromPrice.toLocaleString()}
-              </p>
-              <p className="text-[10px] text-gray-400">per person</p>
-            </div>
+            {/* A saved fare is a snapshot; show today's state via the shared 72-hour rule. */}
+            {currentDeal && <FarePriceSpot deal={currentDeal} className="shrink-0" />}
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-gray-500">

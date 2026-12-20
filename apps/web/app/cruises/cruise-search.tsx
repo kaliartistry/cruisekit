@@ -30,14 +30,13 @@ import {
 import { cn } from "@/lib/utils/cn";
 import HeartButton from "@/components/shared/heart-button";
 import AffiliateDisclosure from "@/components/shared/affiliate-disclosure";
-import { fareCheckLabel } from "@/lib/data/fare-verification";
 import {
-  fareFreshness,
   confidenceLabel,
   confidenceBadgeClass,
-  formatLastVerified,
-  priceBasisLabel,
 } from "@/lib/format/confidence";
+import FarePriceSpot from "@/components/fares/fare-price-spot";
+import { BeforeYouBookChecklist, FareFreshnessBanner } from "@/components/fares/fare-notices";
+import { dealFareState, usePageLoadNow } from "@/lib/fares/display";
 
 /* ------------------------------------------------------------------ */
 /*  Constants & helpers                                                 */
@@ -349,8 +348,9 @@ function CheckboxGroup({
 
 function DealCard({ deal }: { deal: RealDeal }) {
   const imgSrc = getDealImage(deal);
+  const now = usePageLoadNow();
+  const fareState = dealFareState(deal, now);
 
-  const ctaHref = deal.affiliateLink ?? deal.directLink ?? null;
   const calcParams = new URLSearchParams({
     line: deal.cruiseLineId,
     duration: String(deal.duration),
@@ -364,21 +364,14 @@ function DealCard({ deal }: { deal: RealDeal }) {
     calcParams.set("departure", deal.departureDate);
     calcParams.set("month", String(new Date(deal.departureDate).getUTCMonth()));
   }
-  // Historical observations cannot silently seed a current estimate.
-  if (fareFreshness(deal.priceLastChecked) === "recent" && deal.confidence === "verified_from_cruise_line" && deal.currency === "USD" && deal.priceBasis === "per-person-double-occupancy" && deal.startingPrice != null) {
+  // Only a fare checked within 72 hours (shared fareDisplayState) can seed the calculator.
+  if (fareState === "fresh-number" && deal.confidence === "verified_from_cruise_line" && deal.currency === "USD" && deal.priceBasis === "per-person-double-occupancy" && deal.startingPrice != null) {
     calcParams.set("fare", String(deal.startingPrice * 2));
     calcParams.set("unit", "booking");
     calcParams.set("checked", deal.priceLastChecked!);
     calcParams.set("cabin", deal.priceCabinType!);
   }
   const calcHref = `/calculator?${calcParams.toString()}`;
-  const basisText = priceBasisLabel(deal.priceBasis) || "Fare unit / occupancy unverified";
-  const taxText = deal.taxesAndFeesIncluded
-    ? "Source records required taxes/fees included. Gratuities checked separately."
-    : "Required taxes/fees not confirmed included; check the quote. Gratuities checked separately.";
-  const freshness = fareFreshness(deal.priceLastChecked);
-  const priceDisclosure = `Price checks are snapshots. Confirm current price and availability with ${deal.cruiseLine} before booking.`;
-  const displayedPrice = deal.startingPrice ?? deal.fromPrice;
   const visiblePorts = deal.ports.slice(0, 4);
 
   return (
@@ -492,47 +485,14 @@ function DealCard({ deal }: { deal: RealDeal }) {
         </div>
       </div>
 
-      {/* Price + source attribution + CTA. Headline is a planning fare from
-          the source data, not a live quote. The TCO breakdown lives in
-          /calculator. Source row is
-          required on every visible card per the canonical schema. */}
+      {/* Price spot (shared 72-hour fareDisplayState), source attribution and CTAs.
+          A number shows only for a fare checked within 72 hours of page load;
+          otherwise, and always for blocked lines, the "Get today's price" button. */}
       <div className="flex shrink-0 flex-col gap-3 border-t border-gray-100 bg-gray-50/60 px-5 py-4 md:items-end md:justify-center md:border-t-0 md:border-l md:p-5 md:w-[235px]">
-        <div className="text-right">
-          <p className="text-[10px] uppercase tracking-wider text-gray-400">
-            Planning fare from
-          </p>
-          <p className="text-xs font-semibold text-amber-700">{freshness === "recent" ? "Recently checked starting fare" : "Stale / unverified — last observed fare"}</p>
-          {displayedPrice !== null ? (
-            <p className="font-price text-2xl font-bold text-navy leading-none">
-              {deal.currency} {displayedPrice.toLocaleString()}
-            </p>
-          ) : (
-            <p className="text-sm font-semibold text-gray-500">Price on cruise line site</p>
-          )}
-          {basisText && (
-            <p className="text-[10px] text-gray-500 mt-1">{basisText}</p>
-          )}
-          <p className="text-[10px] text-gray-400 mt-0.5">{taxText}</p>
-        </div>
-
-        <div className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-right text-[10px] leading-snug text-gray-500">
-          <span className="block font-medium text-gray-700">Source: {deal.source}</span>
-          <span className="block">{fareCheckLabel(deal.priceLastChecked, deal.lastVerified, deal.nextPriceCheckAt)}</span>
-          {deal.priceQuoteBasis && <span className="block">Observed quote: {deal.priceQuoteBasis}</span>}
-          <span className="mt-1 block">{priceDisclosure}</span>
-        </div>
+        <FarePriceSpot deal={deal} className="w-full md:w-auto" />
+        <p className="text-right text-[10px] leading-snug text-gray-500">Source: {deal.source}</p>
 
         <div className="flex flex-col gap-2 w-full md:w-auto">
-          {ctaHref ? (
-            <a
-              href={ctaHref}
-              target="_blank"
-              rel="noopener noreferrer sponsored nofollow"
-              className="inline-flex items-center justify-center rounded-lg bg-teal px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-teal-dark"
-            >
-              Check with source
-            </a>
-          ) : null}
           <Button asChild size="sm" variant="outline" className="w-full">
             <Link href={calcHref}>Estimate total cost</Link>
           </Button>
@@ -905,7 +865,8 @@ export default function CruiseSearchPage() {
   const paginatedDeals = filteredDeals.slice(0, page * ITEMS_PER_PAGE);
   const hasMore = page * ITEMS_PER_PAGE < filteredDeals.length;
   const groupedDeals = useMemo(() => groupDealsByMonth(paginatedDeals), [paginatedDeals]);
-  const curatedCollections = useMemo(() => buildCuratedCollections(REAL_DEALS), []);
+  const pageLoadNow = usePageLoadNow();
+  const curatedCollections = useMemo(() => buildCuratedCollections(REAL_DEALS, pageLoadNow), [pageLoadNow]);
 
   /* Reset page when filters change */
   const setFiltersAndResetPage: typeof setFilters = useCallback(
@@ -980,10 +941,7 @@ export default function CruiseSearchPage() {
             {DEAL_STATS.totalDeals === 1 ? "" : "s"} from{" "}
             {DEAL_STATS.cruiseLines.length} cruise line
             {DEAL_STATS.cruiseLines.length === 1 ? "" : "s"}
-            {DEAL_STATS.priceLastChecked
-              ? ` · Latest price check ${formatLastVerified(DEAL_STATS.priceLastChecked)}`
-              : " · Price check dates unverified"}
-            {" "}· Final fares and availability must be confirmed with the source.
+            {" "}· Tap Get today&apos;s price for the latest fare from each cruise line.
           </p>
         </div>
       </div>
@@ -1053,6 +1011,8 @@ export default function CruiseSearchPage() {
                 </Select>
               </div>
             </div>
+
+            <FareFreshnessBanner deals={paginatedDeals} className="mb-4" />
 
             {/* Results list */}
             {filteredDeals.length === 0 ? (
@@ -1127,6 +1087,8 @@ export default function CruiseSearchPage() {
                 Showing all {filteredDeals.length} results
               </p>
             )}
+
+            <BeforeYouBookChecklist className="mt-8" />
           </div>
         </div>
       </div>
@@ -1172,7 +1134,7 @@ interface CuratedCollection {
   fromPrice: number | null;
 }
 
-function buildCuratedCollections(deals: RealDeal[]): CuratedCollection[] {
+function buildCuratedCollections(deals: RealDeal[], now: Date | null): CuratedCollection[] {
   const collections: Omit<CuratedCollection, "count" | "fromPrice">[] = [
     { key: "best", label: "Best picks", subtitle: "Useful starting points" },
     { key: "under-500", label: "Under $500", subtitle: "Historical observed fares" },
@@ -1185,7 +1147,7 @@ function buildCuratedCollections(deals: RealDeal[]): CuratedCollection[] {
 
   return collections.map((collection) => {
     const matches = curatedMatches(collection.key, deals);
-    const prices = matches.filter(deal => fareFreshness(deal.priceLastChecked) === "recent" && deal.currency === "USD" && deal.priceBasis === "per-person-double-occupancy").map((deal) => deal.fromPrice).filter(Number.isFinite);
+    const prices = matches.filter(deal => dealFareState(deal, now) === "fresh-number" && deal.currency === "USD" && deal.priceBasis === "per-person-double-occupancy").map((deal) => deal.fromPrice).filter(Number.isFinite);
     return {
       ...collection,
       count: matches.length,

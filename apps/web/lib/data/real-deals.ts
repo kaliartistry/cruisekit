@@ -8,7 +8,8 @@
  * `DEAL_STATS`, etc.) under the legacy `RealDeal` shape so existing card UI keeps
  * compiling. New code should import `SAILINGS` and use the canonical fields.
  */
-import { fareFreshness } from "../format/confidence";
+import farePolicy from "../../../../data/fare-verification-policy.json";
+import { fareDisplayState } from "../../../../shared/fares/fare-display-state.mjs";
 import { verifiedFareCheck } from "./fare-verification";
 import publicSailings from "../../../../data/bundles/canonical/sailings.json";
 import type { Sailing } from "../../../../shared/models/ts/sailing";
@@ -184,10 +185,16 @@ function formatMonth(monthKey: string): string {
   });
 }
 
+/** Build-time ranking only; the visible number is decided again at page load. */
+function hasFreshFare(s: Sailing): boolean {
+  const checked = verifiedFareCheck(s)?.lastSuccessfulVerification ?? null;
+  return fareDisplayState({ cruiseLine: s.cruiseLine, startingPrice: s.startingPrice, priceLastChecked: checked }, farePolicy, new Date()) === "fresh-number";
+}
+
 function dealScore(s: Sailing): number {
   let score = 0;
   const price = s.startingPrice;
-  if (fareFreshness(verifiedFareCheck(s)?.lastSuccessfulVerification) === "recent" && Number.isFinite(price)) {
+  if (hasFreshFare(s) && Number.isFinite(price)) {
     if ((price ?? 0) <= 350) score += 45;
     else if ((price ?? 0) <= 500) score += 35;
     else if ((price ?? 0) <= 750) score += 22;
@@ -205,7 +212,7 @@ function dealScore(s: Sailing): number {
 
 function dealBadges(s: Sailing): string[] {
   const badges: string[] = [];
-  if (fareFreshness(verifiedFareCheck(s)?.lastSuccessfulVerification) === "recent" && Number.isFinite(s.startingPrice) && (s.startingPrice ?? 0) <= 350) badges.push("Low price");
+  if (hasFreshFare(s) && Number.isFinite(s.startingPrice) && (s.startingPrice ?? 0) <= 350) badges.push("Low price");
   if (s.nights >= 3 && s.nights <= 5) badges.push("Short cruise");
   if (s.nights === 7) badges.push("7-night");
   if (s.confidence === "itinerary_verified_price_check_required") badges.push("Price check required");

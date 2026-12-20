@@ -1128,7 +1128,7 @@ export default function CalculatorForm({
               {taxTreatment === "excluded" && <label className="mt-3 block text-sm">Extra taxes / required fees for the whole party (USD)<input aria-label="Extra taxes and fees in USD" type="number" min="0" step="0.01" value={extraTaxes} onChange={e => setExtraTaxes(e.target.value)} className="mt-1 block min-h-12 rounded border px-2" /></label>}
               {baseFare && !validFare && <p role="alert" className="mt-2 text-sm text-coral">Enter a positive USD fare with at most two decimal places.</p>}
               {!validTax && <p role="alert" className="mt-2 text-sm text-coral">Enter extra required fees for the whole party, including 0 if confirmed.</p>}
-              {!fareEstimate && <p className="mt-3 text-xs text-amber-700">Historical fare table: March 28, 2026. It is stale and is excluded from current estimates. Enter your own quote.</p>}
+              {!fareEstimate && <p className="mt-3 text-xs text-teal">Enter the fare from your cruise line quote to see your true total. Pick a sailing on <a href="/cruises" className="font-semibold underline underline-offset-2">Cruises</a> and tap Get today&apos;s price for the latest fare.</p>}
               {fareEstimate && !baseFare && (
                 <div className="mt-2 max-w-xs rounded-lg bg-teal/5 border border-teal/20 px-3 py-2">
                   <p className="text-xs text-teal font-medium">
