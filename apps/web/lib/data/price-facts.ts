@@ -47,9 +47,9 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Royal Caribbean gratuity FAQ",
     sourceUrl:
-      "https://www.royalcaribbean.com/bra/pt/faq/questions/onboard-service-gratuity-expense",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+      "https://www.royalcaribbean.com/faq/questions/onboard-service-gratuity-expense",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Standard stateroom; automatically applied daily.",
   },
   royalCaribbeanSuiteGratuity: {
@@ -319,8 +319,8 @@ export const PRICE_FACTS = {
     sourceTitle: "Norwegian onboard service charge FAQ",
     sourceUrl: "https://www.ncl.com/faq/what-is-ncl-onboard-service-charge",
     effectiveOn: "2023-01-01",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Guests age 3 and older; Club Balcony Suite and below.",
   },
   nclSuiteGratuity: {
@@ -335,8 +335,8 @@ export const PRICE_FACTS = {
     sourceTitle: "Norwegian onboard service charge FAQ",
     sourceUrl: "https://www.ncl.com/faq/what-is-ncl-onboard-service-charge",
     effectiveOn: "2023-01-01",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Guests age 3 and older; The Haven and Suites.",
   },
   celebrityStandardGratuity: {
@@ -350,8 +350,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Celebrity gratuity program FAQ",
     sourceUrl: "https://www.celebritycruises.com/faqs/gratuity-program",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Inside, ocean-view, and veranda staterooms.",
   },
   celebritySuiteGratuity: {
@@ -365,8 +365,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Celebrity gratuity program FAQ",
     sourceUrl: "https://www.celebritycruises.com/faqs/gratuity-program",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "The Retreat accommodations; Concierge and AquaClass are $20.50.",
   },
   princessPlusAdvance: {
@@ -411,9 +411,10 @@ export const PRICE_FACTS = {
     unit: "person-day",
     status: "official",
     sourceTitle: "Princess onboard experience FAQ",
-    sourceUrl: "https://www.princess.com/en-int/faq/onboard-experience",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    sourceUrl:
+      "https://www.princess.com/static/html/global/disclaimers/crew-appreciation/index.html",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Interior, oceanview, and balcony staterooms; regional exceptions apply.",
   },
   princessMiniSuiteGratuity: {
@@ -426,9 +427,10 @@ export const PRICE_FACTS = {
     unit: "person-day",
     status: "official",
     sourceTitle: "Princess onboard experience FAQ",
-    sourceUrl: "https://www.princess.com/en-int/faq/onboard-experience",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    sourceUrl:
+      "https://www.princess.com/static/html/global/disclaimers/crew-appreciation/index.html",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Mini-suite, cabana, and Reserve Collection staterooms; regional exceptions apply.",
   },
   princessSuiteGratuity: {
@@ -441,9 +443,10 @@ export const PRICE_FACTS = {
     unit: "person-day",
     status: "official",
     sourceTitle: "Princess onboard experience FAQ",
-    sourceUrl: "https://www.princess.com/en-int/faq/onboard-experience",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    sourceUrl:
+      "https://www.princess.com/static/html/global/disclaimers/crew-appreciation/index.html",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Suites; regional exceptions apply.",
   },
   hollandAmericaStandardGratuity: {
@@ -458,8 +461,8 @@ export const PRICE_FACTS = {
     sourceTitle: "Holland America crew appreciation FAQ",
     sourceUrl:
       "https://www.hollandamerica.com/en/us/faq/onboard-cruise-experience/onboard-information/is-there-a-crew-appreciation-charge-gratuity-tip",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Non-suite accommodations.",
   },
   hollandAmericaSuiteGratuity: {
@@ -474,8 +477,8 @@ export const PRICE_FACTS = {
     sourceTitle: "Holland America crew appreciation FAQ",
     sourceUrl:
       "https://www.hollandamerica.com/en/us/faq/onboard-cruise-experience/onboard-information/is-there-a-crew-appreciation-charge-gratuity-tip",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Suite accommodations.",
   },
   mscStandardCaribbean: {
@@ -520,8 +523,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Disney Cruise Line gratuities FAQ",
     sourceUrl: "https://disneycruise.disney.go.com/en/faq/onboard-services/gratuities/",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Per night for every stateroom guest, including infants and children.",
   },
   disneyConciergeGratuity: {
@@ -535,8 +538,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Disney Cruise Line gratuities FAQ",
     sourceUrl: "https://disneycruise.disney.go.com/en/faq/onboard-services/gratuities/",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Per night for every guest in Concierge staterooms and suites.",
   },
   carnivalBottomlessBubblesAdult: {
@@ -582,8 +585,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Celebrity Cruises gratuity program FAQ",
     sourceUrl: "https://www.celebritycruises.com/faqs/gratuity-program",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Concierge Class and AquaClass staterooms; automatically applied daily.",
   },
   princessPlusBeverage: {
@@ -629,9 +632,9 @@ export const PRICE_FACTS = {
     priceContext: "pre-purchase",
     status: "official",
     sourceTitle: "Princess Cruises beverage packages",
-    sourceUrl: "https://www.princess.com/en-us/cruise-dining/beverages",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    sourceUrl: "https://www.princess.com/cruise-dining/beverages",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Per person per day; 20% service charge applied on all itineraries except Australia.",
   },
   princessClassicSoda: {
@@ -645,9 +648,9 @@ export const PRICE_FACTS = {
     priceContext: "pre-purchase",
     status: "official",
     sourceTitle: "Princess Cruises beverage packages",
-    sourceUrl: "https://www.princess.com/en-us/cruise-dining/beverages",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    sourceUrl: "https://www.princess.com/cruise-dining/beverages",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Per person per day; 20% service charge applied on all itineraries except Australia.",
   },
   hollandAmericaQuenchBeverage: {
@@ -662,8 +665,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Holland America Line beverage packages",
     sourceUrl: "https://www.hollandamerica.com/en/us/onboard-packages/beverage-packages",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Starts-at price per person per day; 20% service charge is applied to beverage purchases.",
   },
   hollandAmericaSignatureBeverage: {
@@ -678,8 +681,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Holland America Line beverage packages",
     sourceUrl: "https://www.hollandamerica.com/en/us/onboard-packages/beverage-packages",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Drinks up to $11; per person per day; 20% service charge applied.",
   },
   hollandAmericaEliteBeverage: {
@@ -694,8 +697,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Holland America Line beverage packages",
     sourceUrl: "https://www.hollandamerica.com/en/us/onboard-packages/beverage-packages",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Drinks up to $15; per person per day; 20% service charge applied.",
   },
   hollandAmericaHaveItAll: {
@@ -725,8 +728,8 @@ export const PRICE_FACTS = {
     status: "official",
     sourceTitle: "Holland America Line crew appreciation FAQ",
     sourceUrl: "https://www.hollandamerica.com/en/us/faq/onboard-cruise-experience/onboard-information/is-there-a-crew-appreciation-charge-gratuity-tip",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions: "Applied to beverage purchases, bar retail, specialty cover charges, and a la carte items; spa and salon carry 18%.",
   },
   virginCurrentPrepaid: {
@@ -743,8 +746,8 @@ export const PRICE_FACTS = {
     sourceUrl:
       "https://www.virginvoyages.com/faq/before-you-sail/voyagefair-choices",
     effectiveOn: "2025-10-07",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions:
       "Bookings made on or after October 7, 2025 when prepaid before sailing; rate is flat across cabin types.",
   },
@@ -762,8 +765,8 @@ export const PRICE_FACTS = {
     sourceUrl:
       "https://www.virginvoyages.com/faq/before-you-sail/voyagefair-choices",
     effectiveOn: "2025-10-07",
-    retrievedAt: "2026-09-10",
-    recheckBy: "2026-12-09",
+    retrievedAt: "2026-12-20",
+    recheckBy: "2027-03-20",
     conditions:
       "Bookings made on or after October 7, 2025 when charged onboard; rate is flat across cabin types.",
   },
