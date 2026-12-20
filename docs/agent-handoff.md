@@ -1,5 +1,29 @@
 # CruiseKit Shared Agent Handoff — Web and Backend
 
+## 2026-12-20 — 21 of 27 overdue price facts refreshed on a draft PR (ops-board #139); CI still red
+
+Branch `claude/admiring-dirac-xfhdqr` from main `4f70949`. Only
+`apps/web/lib/data/price-facts.ts` and this file changed. Twenty-one facts that
+were `retrievedAt 2026-09-10` / `recheckBy 2026-12-09` now carry
+`retrievedAt 2026-12-20` / `recheckBy 2027-03-20` (90-day cadence). No amount,
+unit, label or condition changed. Source URLs changed on six facts to the page
+that was actually checked (Royal Caribbean standard gratuity, three Princess
+crew-appreciation facts, Princess Zero-Alcohol and Classic Soda).
+
+**Who checked:** Codex read the official pages on Dec 20, 2026 and posted the
+evidence on ops-board #139. Claude's cloud run cannot reach any cruise-line
+site (proxy 403), so Claude did not read the pages itself.
+
+**Six facts are untouched and still overdue**, each waiting for Theo's
+disposition: Royal Caribbean suite gratuity (is "Grand Suite and above" still
+right), Carnival Bottomless Bubbles (official page now shows from $11.99 adult
+/ $6.99 child, stored $9.50 / $6.95), Norwegian Free at Sea minor beverage
+($12.50 vs complimentary on the live offer), Princess Plus and Premier
+beverage-only (20% vs 18% service charge in the terms), Holland America Have
+It All ($65 vs $60 for cruises before Summer 2027). `price-facts.test.ts`
+therefore still fails on those six. Thirteen more facts fall due on
+`2026-12-22`. No merge and no deploy.
+
 ## 2026-12-20 — Carnival gratuity facts rechecked on PR #92; CI still blocked
 
 On branch `claude/admiring-dirac-eimdil`, the two Carnival gratuity facts were
