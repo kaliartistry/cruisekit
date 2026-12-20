@@ -5,7 +5,7 @@ type Confidence = Sailing["confidence"];
 const CONFIDENCE_LABELS: Record<Confidence, string> = {
   verified_from_cruise_line: "Verified with cruise line",
   itinerary_verified_price_check_required:
-    "Itinerary verified — check current rate",
+    "Itinerary verified",
   editorial_only: "Editorial pick",
   internal_do_not_publish: "",
 } as const;

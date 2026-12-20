@@ -423,7 +423,7 @@ function dealBadges(sailing) {
   if (Number.isFinite(sailing.startingPrice) && sailing.startingPrice <= 350) badges.push("Low price");
   if (sailing.nights >= 3 && sailing.nights <= 5) badges.push("Short cruise");
   if (sailing.nights === 7) badges.push("7-night");
-  if (sailing.confidence === "itinerary_verified_price_check_required") badges.push("Price check required");
+  if (sailing.confidence === "itinerary_verified_price_check_required") badges.push("Live fare from the cruise line");
   return badges.slice(0, 3);
 }
 

@@ -77,7 +77,7 @@ describe("fare display states (72 hours, computed at page load)", () => {
   });
 });
 
-const BANNED = /price not confirmed|not confirmed|\bstale\b|\bunverified\b|out of date/i;
+const BANNED = /price not confirmed|not confirmed|\bstale\b|\bunverified\b|out of date|price check required|check current rate/i;
 
 function visibleText(html: string): string {
   return html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'");
@@ -114,6 +114,19 @@ describe("user-facing wording", () => {
     for (const item of BEFORE_YOU_BOOK_ITEMS) expect(item).not.toMatch(BANNED);
   });
 
+  it("fare cards keep itinerary verification and a live-fare label", () => {
+    const home = visibleText(renderToStaticMarkup(<ContentSections />));
+    expect(home).toMatch(/Itinerary verified/i);
+    expect(home).not.toMatch(/check current rate/i);
+    expect(home).not.toMatch(/price check required/i);
+    const confidence = readFileSync(resolve(__dirname, "../../lib/format/confidence.ts"), "utf8");
+    const deals = readFileSync(resolve(__dirname, "../../lib/data/real-deals.ts"), "utf8");
+    expect(confidence).toContain('"Itinerary verified"');
+    expect(confidence).not.toContain("check current rate");
+    expect(deals).toContain('"Live fare from the cruise line"');
+    expect(deals).not.toContain("Price check required");
+  });
+
   it.each([
     "app/pillar-cards.tsx",
     "app/cruises/cruise-search.tsx",
@@ -121,6 +134,8 @@ describe("user-facing wording", () => {
     "components/calculator/calculator-form.tsx",
     "components/fares/fare-price-spot.tsx",
     "components/fares/fare-notices.tsx",
+    "lib/format/confidence.ts",
+    "lib/data/real-deals.ts",
   ])("%s has no negative wording in JSX text or string literals", (file) => {
     const src = readFileSync(resolve(__dirname, "../..", file), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
     const jsxText = src.match(/>[^<>{}]+</g) ?? [];
