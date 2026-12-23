@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LineWifiSummary, WifiCostGuide } from "./wifi-cost-guide";
+import { freezePriceFactsClock } from "@/lib/testing/price-facts-clock";
+
+freezePriceFactsClock();
 
 describe("cruise Wi-Fi cost guidance", () => {
   it("renders the hub anchor, line tiers, voyage totals, and honest usage note", () => {

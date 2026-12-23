@@ -5,6 +5,9 @@ import {
   partyFareFromPerPerson,
 } from "@cruise/shared/utils";
 import { CRUISE_LINE_COSTS } from "./data/cruise-costs";
+import { freezePriceFactsClock } from "./testing/price-facts-clock";
+
+freezePriceFactsClock();
 
 const baseInputs: CalculatorInputs = {
   cruiseLineId: "carnival",

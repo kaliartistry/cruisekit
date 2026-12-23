@@ -4,6 +4,9 @@ import type { CalculatorInputs } from "../../../packages/shared/types/calculator
 import { CRUISE_LINE_COSTS } from "./data/cruise-costs";
 import { getFareEstimate } from "./data/fare-estimates";
 import { fareFreshness } from "./format/confidence";
+import { dayAfter, freezePriceFactsClock } from "./testing/price-facts-clock";
+
+freezePriceFactsClock();
 
 const quote: CalculatorInputs = {
   cruiseLineId: "carnival", duration: 7, adults: 2, children: 0,
@@ -28,8 +31,8 @@ describe("quote arithmetic", () => {
   });
   it("does not price an expired package as free or current", () => {
     const tier = CRUISE_LINE_COSTS["virgin-voyages"].drinkPackages.tiers[0];
-    expect(packagePriceNeedsQuote(tier, "2026-12-22")).toBe(false);
-    expect(packagePriceNeedsQuote(tier, "2026-12-23")).toBe(true);
+    expect(packagePriceNeedsQuote(tier, tier.recheckBy)).toBe(false);
+    expect(packagePriceNeedsQuote(tier, dayAfter(tier.recheckBy!))).toBe(true);
     const stale = { ...CRUISE_LINE_COSTS["virgin-voyages"], drinkPackages: { tiers: [{ ...tier, recheckBy: "2000-01-01" }], includedFree: false } };
     expect(() => calculateCosts({ ...quote, drinkPackage: tier.name }, stale)).toThrow(/unavailable/);
   });

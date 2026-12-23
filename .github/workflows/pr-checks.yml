@@ -35,7 +35,7 @@ jobs:
       - name: Web lint
         run: pnpm --filter web lint
 
-      - name: Web unit tests (includes price-fact freshness gate)
+      - name: Web unit tests
         run: pnpm --filter web test
 
       - name: Functions lint
@@ -52,3 +52,27 @@ jobs:
 
       - name: GrowthOps duplicate route check
         run: node ops/scripts/duplicate-check.js
+
+  # Separate job with no `needs`, so an overdue price fact cannot stop the code
+  # checks above, and a failing code check cannot hide overdue price facts.
+  price-freshness:
+    name: Price-fact freshness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check price facts against their recheck dates
+        run: pnpm --filter web test:price-freshness
