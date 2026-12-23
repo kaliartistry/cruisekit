@@ -50,5 +50,8 @@ jobs:
       - name: Firestore rules tests
         run: pnpm run test:rules
 
+      - name: Functions tests
+        run: pnpm run test:functions
+
       - name: GrowthOps duplicate route check
         run: node ops/scripts/duplicate-check.js

@@ -27,6 +27,15 @@ service cloud.firestore {
              get(/databases/$(database)/documents/groups/$(groupId)).data.organizerId;
     }
 
+    // A join pass is written by the findGroupByInvite callable after it has
+    // matched the invite code. It names one group and expires quickly.
+    function hasJoinPass(groupId) {
+      let pass = /databases/$(database)/documents/groupJoinPasses/$(request.auth.uid);
+      return exists(pass)
+        && get(pass).data.groupId == groupId
+        && get(pass).data.expiresAt > request.time;
+    }
+
     function isAdmin() {
       return isSignedIn()
         && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid));
@@ -188,12 +197,12 @@ service cloud.firestore {
 
     // ───── groups/{groupId} (Flutter MyCrew) ─────
     //
-    // Compatibility window: the new app resolves invites through the
-    // authenticated callable, but the currently public older build still
-    // performs a direct signed-in query. Tighten this to member-only reads
-    // after the compatible release is public and adoption is sufficient.
+    // Members read their own groups. The organizer is always a member. Invite
+    // codes are resolved by the findGroupByInvite callable, which must be
+    // deployed before these rules because it writes the join pass.
     match /groups/{groupId} {
-      allow read: if isSignedIn();
+      allow read: if isSignedIn()
+        && request.auth.uid in resource.data.memberUserIds;
 
       allow create: if isSignedIn()
         && request.resource.data.organizerId == request.auth.uid
@@ -208,8 +217,10 @@ service cloud.firestore {
                .hasOnly(['memberUserIds', 'members', 'name',
                          'cruiseLineId', 'shipName', 'departureDate']))
         ||
-        // Self-join: exactly one element added to memberUserIds, and it's me.
-        (request.resource.data.diff(resource.data).affectedKeys()
+        // Self-join: exactly one element added to memberUserIds, it's me, and
+        // I hold a current join pass for this group.
+        (hasJoinPass(groupId)
+          && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['memberUserIds', 'members'])
           && request.resource.data.memberUserIds.size() ==
                resource.data.memberUserIds.size() + 1
@@ -263,6 +274,11 @@ service cloud.firestore {
         // Messages are append-only.
         allow update, delete: if false;
       }
+    }
+
+    // ───── groupJoinPasses/{uid} (server only) ─────
+    match /groupJoinPasses/{uid} {
+      allow read, write: if false;
     }
 
     // ───── dealLeadRequests/{requestId} (retired historical queue) ─────

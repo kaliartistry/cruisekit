@@ -1,5 +1,12 @@
 # CruiseKit Shared Agent Handoff — Web and Backend
 
+## 2026-12-23 — group access rules tightened in draft (ops-board #163)
+
+`findGroupByInvite` now writes a 10-minute join pass to `groupJoinPasses/{uid}`
+after it matches an invite code, and the group rules use that pass.
+**Deploy order matters: functions first, then rules.** Rollout notes are on the
+ops-board issue. Not merged or deployed; merge and each deploy need Kali's go.
+
 ## 2026-12-20 — Carnival gratuity facts rechecked on PR #92; CI still blocked
 
 On branch `claude/admiring-dirac-eimdil`, the two Carnival gratuity facts were
