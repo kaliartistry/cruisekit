@@ -23,7 +23,7 @@ const CAPABILITIES = [
   "Keep a saved itinerary, daily plans, clocks, and all-aboard context in MyDay.",
   "Track onboard purchases and budget progress in Spend.",
   "Open itinerary stops and their port-guide map snapshots under More, then Ports.",
-  "Share manual MyCrew status check-ins with your crew under More.",
+  "Share MyCrew status check-ins with your crew under More.",
   "Compare port basics such as walkability, tender status, currency, Wi-Fi, cell coverage, food, and activities.",
 ];
 

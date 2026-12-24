@@ -96,7 +96,7 @@ const TOOLS = [
   {
     name: "MyCrew Check-ins",
     description:
-      "Open Crew check-in under More to share manual MyCrew status updates with your crew.",
+      "Open Crew check-in under More to share MyCrew status updates with your crew.",
     href: "/cruise-group-check-in-app",
     icon: (
       <svg

@@ -153,7 +153,7 @@ const FAQS = [
   {
     question: "How does MyCrew check-in work?",
     answer:
-      "MyCrew uses check-ins that members enter themselves, plus shared day context.",
+      "MyCrew lets crew members share check-ins and shared day context with each other.",
   },
 ];
 
