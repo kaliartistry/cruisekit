@@ -1,5 +1,15 @@
 # CruiseKit Shared Agent Handoff — Web and Backend
 
+## 2026-12-23 — price-fact freshness split from code CI (ops-board #165), not merged
+
+Draft PR on branch `claude/admiring-dirac-6swhne` from main `4f70949`. PR Checks
+now has two independent jobs: `checks` (code) and `Price-fact freshness`, which
+runs `pnpm --filter web test:price-freshness` and still fails when any material
+fact is past `recheckBy`. Calculator and Wi-Fi tests run on a clock set to the
+earliest `recheckBy` in `PRICE_FACTS`, so expiry no longer fails code tests.
+Runtime behavior and price facts are unchanged. This replaces the 2026-09-10
+note below that `pnpm --filter web test` fails when facts are overdue.
+
 ## 2026-12-20 — Carnival gratuity facts rechecked on PR #92; CI still blocked
 
 On branch `claude/admiring-dirac-eimdil`, the two Carnival gratuity facts were
