@@ -355,6 +355,37 @@ describe("default deny", () => {
   });
 });
 
+describe("adminUsers/{uid}", () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "adminUsers", ADMIN), { active: true });
+    });
+  });
+
+  it("denies unauthed, other-user and list reads", async () => {
+    const unauthed = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(unauthed, "adminUsers", ADMIN)));
+    const bob = env.authenticatedContext(BOB).firestore();
+    await assertFails(getDoc(doc(bob, "adminUsers", ADMIN)));
+    await assertFails(getDocs(collection(bob, "adminUsers")));
+  });
+
+  it("allows an admin to read only their own marker", async () => {
+    const db = env.authenticatedContext(ADMIN).firestore();
+    await assertSucceeds(getDoc(doc(db, "adminUsers", ADMIN)));
+    await assertFails(getDoc(doc(db, "adminUsers", BOB)));
+  });
+
+  it("denies client writes, including self-granting", async () => {
+    const bob = env.authenticatedContext(BOB).firestore();
+    await assertFails(
+      setDoc(doc(bob, "adminUsers", BOB), { active: true }),
+    );
+    const admin = env.authenticatedContext(ADMIN).firestore();
+    await assertFails(deleteDoc(doc(admin, "adminUsers", ADMIN)));
+  });
+});
+
 describe("dealLeadRequests/{requestId}", () => {
   it("denies new lead requests after the personal-help offer is retired", async () => {
     const db = env.authenticatedContext(ALICE).firestore();
@@ -655,6 +686,23 @@ describe("groups/{groupId}", () => {
           userId: BOB,
           name: "Bob",
           role: "member",
+          joinedAt: new Date().toISOString(),
+        }),
+      }),
+    );
+  });
+
+  it("denies self-join with the organizer role", async () => {
+    await seedGroupDoc([ALICE]);
+    await seedJoinPass();
+    const db = env.authenticatedContext(BOB).firestore();
+    await assertFails(
+      updateDoc(doc(db, "groups", GROUP_ID), {
+        memberUserIds: arrayUnion(BOB),
+        members: arrayUnion({
+          userId: BOB,
+          name: "Bob",
+          role: "organizer",
           joinedAt: new Date().toISOString(),
         }),
       }),
