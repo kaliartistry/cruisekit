@@ -23,7 +23,7 @@ const CAPABILITIES = [
   "Keep a saved itinerary, daily plans, clocks, and all-aboard context in MyDay.",
   "Track onboard purchases and budget progress in Spend.",
   "Open itinerary stops and their port-guide map snapshots under More, then Ports.",
-  "Share manual MyCrew status check-ins under More without constant location tracking.",
+  "Share MyCrew status check-ins with your crew under More.",
   "Compare port basics such as walkability, tender status, currency, Wi-Fi, cell coverage, food, and activities.",
 ];
 
@@ -80,8 +80,8 @@ export default function CruiseKitAiSummaryPage() {
             <p className="mt-4 text-base leading-7 text-gray-600">
               Map-style features in CruiseKit are tied to saved-itinerary route
               context and static snapshots in port guides under More, then
-              Ports. CruiseKit does not present a separate Explore tab or
-              require precise location for those planning views.
+              Ports. CruiseKit does not present a separate Explore tab for those
+              planning views.
             </p>
           </div>
           <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5">

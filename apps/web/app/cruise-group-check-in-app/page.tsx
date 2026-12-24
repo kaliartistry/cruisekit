@@ -99,7 +99,7 @@ const FLOW = [
   {
     title: "Open MyCrew under More",
     description:
-      "Use manual Crew check-in updates while MyDay keeps the itinerary, schedule, and time context nearby and Spend holds purchases.",
+      "Use Crew check-in updates while MyDay keeps the itinerary, schedule, and time context nearby and Spend holds purchases.",
     href: "/app",
   },
   {
@@ -143,7 +143,7 @@ const FAQS = [
   {
     question: "How does CruiseKit support group check-ins?",
     answer:
-      "CruiseKit puts manual MyCrew check-ins under More. MyDay keeps device time, port-local time, ship-time verification, itinerary, and schedule context nearby, while Spend tracks purchases.",
+      "CruiseKit puts MyCrew check-ins under More. MyDay keeps device time, port-local time, ship-time verification, itinerary, and schedule context nearby, while Spend tracks purchases.",
   },
   {
     question: "Is MyCrew a replacement for the cruise line app?",
@@ -151,9 +151,9 @@ const FAQS = [
       "No. CruiseKit is independent and is not an official cruise line app. Travelers should still use official cruise line and onboard sources for sailing-specific services, announcements, account details, dining, and all-aboard instructions.",
   },
   {
-    question: "Does a group check-in app need constant location tracking?",
+    question: "How does MyCrew check-in work?",
     answer:
-      "No. Many cruise groups only need intentional status updates and shared day context. CruiseKit positions MyCrew around lightweight check-ins rather than making the product a constant tracking tool.",
+      "MyCrew lets crew members share check-ins and shared day context with each other.",
   },
 ];
 

@@ -105,7 +105,7 @@ const TABS = [
     features: [
       "Manage your saved cruise and itinerary",
       "Open guides for ports on your itinerary",
-      "Share manual MyCrew status check-ins",
+      "Share MyCrew status check-ins",
       "Review sources and planning methodology",
       "Open settings, privacy, and help",
     ],
@@ -255,9 +255,9 @@ export default function MyDayContent() {
         <div className="mx-auto flex max-w-4xl items-start gap-3 px-4 py-4 sm:px-6">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
           <p className="text-sm leading-relaxed text-amber-900">
-            <span className="font-semibold">MyDay is a planning aid.</span> It
-            does not track your phone or the ship. Always follow your cruise
-            line&rsquo;s official all-aboard time, posted on the gangway daily.
+            <span className="font-semibold">MyDay is a planning aid.</span>{" "}
+            Always follow your cruise line&rsquo;s official all-aboard time,
+            posted on the gangway daily.
           </p>
         </div>
       </section>

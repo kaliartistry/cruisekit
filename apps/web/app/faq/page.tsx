@@ -111,7 +111,7 @@ const FAQS = [
   {
     question: "Is my data safe?",
     answer:
-      "CruiseKit uses Firebase Authentication and Firestore for account-linked features, keeps website analytics off unless you allow it, and does not sell personal information or share it for third-party marketing. MyDay uses user-entered schedule, spend, and manual crew status data; the current app does not request or collect location. See the Privacy Policy for the full data and deletion details.",
+      "CruiseKit uses Firebase Authentication and Firestore for account-linked features, keeps website analytics off unless you allow it, and does not sell personal information or share it for third-party marketing. See the Privacy Policy for the full data and deletion details.",
   },
   {
     question: "How do I save cruises and trips?",

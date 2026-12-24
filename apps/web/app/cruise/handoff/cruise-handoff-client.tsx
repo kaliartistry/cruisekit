@@ -84,7 +84,7 @@ export default function CruiseHandoffClient() {
         <Anchor className="mx-auto h-10 w-10 text-teal" />
         <h1 className="mt-4 text-2xl font-extrabold text-navy">Open your saved cruise</h1>
         <p className="mt-2 text-sm leading-relaxed text-gray-600">
-          Sign in with the same account you used on the calculator. Your cruise details stay private.
+          Sign in with the same account you used on the calculator.
         </p>
         <Button className="mt-6" onClick={() => setSignInOpen(true)}>Sign in to continue</Button>
         <SignInModal open={signInOpen} onOpenChange={setSignInOpen} />

@@ -81,7 +81,7 @@ const CAPABILITIES: Capability[] = [
   {
     title: "Share MyCrew check-ins",
     description:
-      "Open Crew check-in under More to share manual MyCrew status updates without constant location tracking.",
+      "Open Crew check-in under More to share MyCrew status updates with your crew.",
     icon: Users,
     href: "/cruise-group-check-in-app",
   },
@@ -127,7 +127,7 @@ const FAQS = [
   {
     question: "What is CruiseKit best used for?",
     answer:
-      "CruiseKit is useful for estimating the full trip cost beyond the advertised fare, keeping a saved itinerary and cruise-day plans organized, tracking onboard purchases, opening port context, and sharing manual MyCrew check-ins.",
+      "CruiseKit is useful for estimating the full trip cost beyond the advertised fare, keeping a saved itinerary and cruise-day plans organized, tracking onboard purchases, opening port context, and sharing MyCrew check-ins.",
   },
   {
     question: "Is CruiseKit free?",
@@ -273,7 +273,7 @@ export default function WhatIsCruiseKitPage() {
                 <p>
                   Cruise planning usually starts with a fare, but the real trip
                   includes gratuities, taxes, WiFi, drinks, excursions, port
-                  spending, daily schedules, itinerary stops, and manual
+                  spending, daily schedules, itinerary stops, and
                   MyCrew check-ins. CruiseKit brings those planning jobs into
                   one cruise-specific toolkit.
                 </p>

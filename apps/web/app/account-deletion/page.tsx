@@ -88,7 +88,7 @@ export default function AccountDeletionPage() {
                 record, including saved deals or saved cruises.
               </li>
               <li className="rounded-xl bg-slate-50 p-4">
-                MyCrew membership, manual check-ins, any legacy location record,
+                MyCrew membership, check-ins, any legacy location record,
                 and messages authored by your account.
               </li>
               <li className="rounded-xl bg-slate-50 p-4">
