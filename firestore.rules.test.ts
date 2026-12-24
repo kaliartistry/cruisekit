@@ -355,6 +355,37 @@ describe("default deny", () => {
   });
 });
 
+describe("adminUsers/{uid}", () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "adminUsers", ADMIN), { active: true });
+    });
+  });
+
+  it("denies unauthed, other-user and list reads", async () => {
+    const unauthed = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(unauthed, "adminUsers", ADMIN)));
+    const bob = env.authenticatedContext(BOB).firestore();
+    await assertFails(getDoc(doc(bob, "adminUsers", ADMIN)));
+    await assertFails(getDocs(collection(bob, "adminUsers")));
+  });
+
+  it("allows an admin to read only their own marker", async () => {
+    const db = env.authenticatedContext(ADMIN).firestore();
+    await assertSucceeds(getDoc(doc(db, "adminUsers", ADMIN)));
+    await assertFails(getDoc(doc(db, "adminUsers", BOB)));
+  });
+
+  it("denies client writes, including self-granting", async () => {
+    const bob = env.authenticatedContext(BOB).firestore();
+    await assertFails(
+      setDoc(doc(bob, "adminUsers", BOB), { active: true }),
+    );
+    const admin = env.authenticatedContext(ADMIN).firestore();
+    await assertFails(deleteDoc(doc(admin, "adminUsers", ADMIN)));
+  });
+});
+
 describe("dealLeadRequests/{requestId}", () => {
   it("denies new lead requests after the personal-help offer is retired", async () => {
     const db = env.authenticatedContext(ALICE).firestore();
@@ -459,6 +490,50 @@ async function seedGroupDoc(memberUids: string[], organizerId = ALICE) {
   });
 }
 
+// Written by the findGroupByInvite callable after it matches the invite code.
+async function seedJoinPass(
+  overrides: { groupId?: string; expiresAt?: Date } = {},
+) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), "groupJoinPasses", BOB), {
+      groupId: GROUP_ID,
+      expiresAt: new Date(Date.now() + 5 * 60_000),
+      ...overrides,
+    });
+  });
+}
+
+type TestFirestore = ReturnType<
+  ReturnType<RulesTestEnvironment["authenticatedContext"]>["firestore"]
+>;
+
+// The same write every released app makes after its invite lookup.
+function selfJoin(db: TestFirestore, uid = BOB) {
+  return updateDoc(doc(db, "groups", GROUP_ID), {
+    memberUserIds: arrayUnion(uid),
+    members: arrayUnion({
+      userId: uid,
+      name: "Guest",
+      role: "member",
+      joinedAt: new Date().toISOString(),
+    }),
+  });
+}
+
+// BOB as a signed-in account, and as the app's no-account sign-in.
+const NON_MEMBERS: Array<[string, () => TestFirestore]> = [
+  ["a signed-in non-member", () => env.authenticatedContext(BOB).firestore()],
+  [
+    "an anonymous non-member",
+    () =>
+      env
+        .authenticatedContext(BOB, {
+          firebase: { sign_in_provider: "anonymous" },
+        })
+        .firestore(),
+  ],
+];
+
 describe("groups/{groupId}", () => {
   it("denies unauthed read", async () => {
     const db = env.unauthenticatedContext().firestore();
@@ -471,24 +546,88 @@ describe("groups/{groupId}", () => {
     await assertSucceeds(getDoc(doc(db, "groups", GROUP_ID)));
   });
 
-  it("temporarily allows signed-in non-member reads for released-app compatibility", async () => {
-    await seedGroupDoc([ALICE]);
-    const db = env.authenticatedContext(BOB).firestore();
+  it("allows the organizer to read the group", async () => {
+    await seedGroupDoc([ALICE, BOB]);
+    const db = env.authenticatedContext(ALICE).firestore();
     await assertSucceeds(getDoc(doc(db, "groups", GROUP_ID)));
   });
 
-  it("temporarily allows legacy client invite-code lookup", async () => {
-    await seedGroupDoc([ALICE]);
+  it("allows a member to list only their own groups", async () => {
+    await seedGroupDoc([ALICE, BOB]);
     const db = env.authenticatedContext(BOB).firestore();
     await assertSucceeds(
       getDocs(
         query(
           collection(db, "groups"),
-          where("inviteCode", "==", "ABC123"),
-          limit(1),
+          where("memberUserIds", "array-contains", BOB),
         ),
       ),
     );
+    await assertFails(getDocs(collection(db, "groups")));
+  });
+
+  for (const [label, connect] of NON_MEMBERS) {
+    it(`denies ${label} getting, listing or looking up a group`, async () => {
+      await seedGroupDoc([ALICE]);
+      const db = connect();
+      await assertFails(getDoc(doc(db, "groups", GROUP_ID)));
+      await assertFails(getDocs(collection(db, "groups")));
+      await assertFails(getDocs(query(collection(db, "groups"), limit(1))));
+      await assertFails(
+        getDocs(
+          query(
+            collection(db, "groups"),
+            where("inviteCode", "==", "ABC123"),
+            limit(1),
+          ),
+        ),
+      );
+    });
+
+    it(`denies ${label} joining without a join pass`, async () => {
+      await seedGroupDoc([ALICE]);
+      await assertFails(selfJoin(connect()));
+    });
+
+    it(`denies ${label} joining with a pass for another group`, async () => {
+      await seedGroupDoc([ALICE]);
+      await seedJoinPass({ groupId: "other-group" });
+      await assertFails(selfJoin(connect()));
+    });
+
+    it(`denies ${label} joining with an expired pass`, async () => {
+      await seedGroupDoc([ALICE]);
+      await seedJoinPass({ expiresAt: new Date(Date.now() - 60_000) });
+      await assertFails(selfJoin(connect()));
+    });
+
+    it(`allows ${label} to join with a current pass, then read the group`, async () => {
+      await seedGroupDoc([ALICE]);
+      await seedJoinPass();
+      const db = connect();
+      await assertSucceeds(selfJoin(db));
+      await assertSucceeds(getDoc(doc(db, "groups", GROUP_ID)));
+    });
+
+    it(`denies ${label} reading or writing join passes`, async () => {
+      await seedJoinPass();
+      const pass = doc(connect(), "groupJoinPasses", BOB);
+      await assertFails(getDoc(pass));
+      await assertFails(
+        setDoc(pass, {
+          groupId: GROUP_ID,
+          expiresAt: new Date(Date.now() + 60_000),
+        }),
+      );
+      await assertFails(deleteDoc(pass));
+    });
+  }
+
+  it("denies using another user's join pass", async () => {
+    await seedGroupDoc([ALICE]);
+    await seedJoinPass();
+    const db = env.authenticatedContext(CAROL).firestore();
+    await assertFails(selfJoin(db, CAROL));
   });
 
   it("allows organizer to create a valid group", async () => {
@@ -536,8 +675,9 @@ describe("groups/{groupId}", () => {
     );
   });
 
-  it("allows non-member to self-join via arrayUnion", async () => {
+  it("allows non-member with a join pass to self-join via arrayUnion", async () => {
     await seedGroupDoc([ALICE]);
+    await seedJoinPass();
     const db = env.authenticatedContext(BOB).firestore();
     await assertSucceeds(
       updateDoc(doc(db, "groups", GROUP_ID), {
@@ -552,8 +692,26 @@ describe("groups/{groupId}", () => {
     );
   });
 
+  it("denies self-join with the organizer role", async () => {
+    await seedGroupDoc([ALICE]);
+    await seedJoinPass();
+    const db = env.authenticatedContext(BOB).firestore();
+    await assertFails(
+      updateDoc(doc(db, "groups", GROUP_ID), {
+        memberUserIds: arrayUnion(BOB),
+        members: arrayUnion({
+          userId: BOB,
+          name: "Bob",
+          role: "organizer",
+          joinedAt: new Date().toISOString(),
+        }),
+      }),
+    );
+  });
+
   it("denies a user adding a different user to memberUserIds", async () => {
     await seedGroupDoc([ALICE]);
+    await seedJoinPass();
     const db = env.authenticatedContext(BOB).firestore();
     await assertFails(
       updateDoc(doc(db, "groups", GROUP_ID), {
@@ -564,6 +722,7 @@ describe("groups/{groupId}", () => {
 
   it("denies self-join that replaces existing members", async () => {
     await seedGroupDoc([ALICE]);
+    await seedJoinPass();
     const db = env.authenticatedContext(BOB).firestore();
     await assertFails(
       updateDoc(doc(db, "groups", GROUP_ID), {
@@ -588,6 +747,7 @@ describe("groups/{groupId}", () => {
 
   it("denies self-join that mutates an existing member record", async () => {
     await seedGroupDoc([ALICE]);
+    await seedJoinPass();
     const db = env.authenticatedContext(BOB).firestore();
     await assertFails(
       updateDoc(doc(db, "groups", GROUP_ID), {
@@ -811,6 +971,13 @@ describe("groups/{groupId}/locations/{userId}", () => {
 });
 
 describe("groups/{groupId}/messages/{msgId}", () => {
+  it("denies an anonymous non-member listing messages or locations", async () => {
+    await seedGroupDoc([ALICE]);
+    const db = NON_MEMBERS[1][1]();
+    await assertFails(getDocs(collection(db, "groups", GROUP_ID, "messages")));
+    await assertFails(getDocs(collection(db, "groups", GROUP_ID, "locations")));
+  });
+
   it("allows member to send message with own senderId", async () => {
     await seedGroupDoc([ALICE, BOB]);
     const db = env.authenticatedContext(BOB).firestore();

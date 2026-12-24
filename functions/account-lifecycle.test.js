@@ -63,6 +63,33 @@ test("invite-code lookup requires auth, normalizes input, and returns only safe 
   assert.equal("inviteCode" in result, false);
 });
 
+test("invite-code lookup writes a short-lived join pass for non-members only", async () => {
+  await db.doc("groups/g-pass").set({
+    inviteCode: "PASS01",
+    memberUserIds: ["alice"],
+  });
+  const handlers = handlersWithAuth();
+  const lookup = (uid, inviteCode) =>
+    handlers.findGroupByInvite({ auth: { uid }, data: { inviteCode } });
+
+  const before = Date.now();
+  await lookup("bob", "PASS01");
+  const pass = (await db.doc("groupJoinPasses/bob").get()).data();
+  assert.deepEqual(Object.keys(pass).sort(), ["expiresAt", "groupId"]);
+  assert.equal(pass.groupId, "g-pass");
+  const lifetime = pass.expiresAt.toMillis() - before;
+  assert.ok(lifetime > 9 * 60 * 1000 && lifetime < 11 * 60 * 1000);
+
+  assert.equal((await lookup("alice", "PASS01")).isMember, true);
+  assert.equal((await db.doc("groupJoinPasses/alice").get()).exists, false);
+
+  await assert.rejects(
+    lookup("carol", "WRONG1"),
+    (error) => error.code === "not-found",
+  );
+  assert.equal((await db.doc("groupJoinPasses/carol").get()).exists, false);
+});
+
 test("invite-code lookup fails closed for duplicate or malformed codes", async () => {
   await Promise.all([
     db.doc("groups/g-one").set({ inviteCode: "ABC123" }),
@@ -88,11 +115,16 @@ test("invite-code lookup fails closed for duplicate or malformed codes", async (
 
 test("account deletion preserves other members and removes user-owned data before Auth", async () => {
   await seedAccountDeletionFixture();
+  await db.doc("groupJoinPasses/alice").set({ groupId: "bob-owned" });
   const authCalls = [];
   const auth = {
     async deleteUser(uid) {
       assert.equal((await db.doc(`users/${uid}`).get()).exists, false);
       assert.equal((await db.doc(`adminUsers/${uid}`).get()).exists, false);
+      assert.equal(
+        (await db.doc(`groupJoinPasses/${uid}`).get()).exists,
+        false,
+      );
       assert.equal(
         (
           await db

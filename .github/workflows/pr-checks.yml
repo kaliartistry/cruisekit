@@ -8,7 +8,9 @@ permissions:
   contents: read
 
 jobs:
-  checks:
+  # Separate job with no `needs`, so a red web unit test cannot skip these.
+  rules-and-functions:
+    name: Firestore rules and Functions
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,23 +34,44 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Functions lint
+        run: pnpm --filter cruisekit-functions lint
+
+      - name: Firestore rules tests
+        run: pnpm run test:rules
+
+      - name: Functions tests
+        run: pnpm run test:functions
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Web lint
         run: pnpm --filter web lint
 
       - name: Web unit tests (includes price-fact freshness gate)
         run: pnpm --filter web test
 
-      - name: Functions lint
-        run: pnpm --filter cruisekit-functions lint
-
       - name: Ship asset and code data tests
         run: pnpm run data:test:ship-gaps
 
       - name: Fare verification, retention and source access tests
         run: pnpm run data:test:fare-verification
-
-      - name: Firestore rules tests
-        run: pnpm run test:rules
 
       - name: GrowthOps duplicate route check
         run: node ops/scripts/duplicate-check.js

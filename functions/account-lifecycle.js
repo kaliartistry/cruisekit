@@ -3,6 +3,7 @@ const { HttpsError } = require("firebase-functions/v2/https");
 const DELETE_CONFIRMATION = "DELETE";
 const INVITE_CODE_PATTERN = /^[A-Z0-9]{6}$/;
 const DELETE_BATCH_SIZE = 200;
+const JOIN_PASS_TTL_MS = 10 * 60 * 1000;
 
 /**
  * Account and invite-code handlers with injected Firebase dependencies so the
@@ -49,14 +50,24 @@ function createAccountLifecycleHandlers({ db, auth, logger, FieldValue }) {
 
     const document = activeGroups[0];
     const data = document.data();
+    const isMember =
+      Array.isArray(data.memberUserIds) && data.memberUserIds.includes(uid);
+    if (!isMember) {
+      // The app adds itself to the group right after this lookup. Firestore
+      // rules accept that write only while this pass is current. One document
+      // per user, so a new lookup replaces the last one.
+      await db.doc(`groupJoinPasses/${uid}`).set({
+        groupId: document.id,
+        expiresAt: new Date(Date.now() + JOIN_PASS_TTL_MS),
+      });
+    }
     return {
       id: document.id,
       name: safeOptionalString(data.name),
       cruiseLineId: safeOptionalString(data.cruiseLineId),
       shipName: safeOptionalString(data.shipName),
       departureDate: safeOptionalString(data.departureDate),
-      isMember:
-        Array.isArray(data.memberUserIds) && data.memberUserIds.includes(uid),
+      isMember,
     };
   }
 
@@ -110,6 +121,7 @@ function createAccountLifecycleHandlers({ db, auth, logger, FieldValue }) {
       );
       await db.recursiveDelete(db.doc(`users/${uid}`));
       await db.doc(`adminUsers/${uid}`).delete();
+      await db.doc(`groupJoinPasses/${uid}`).delete();
 
       // Firebase Auth is deliberately last. If an earlier operation fails, the
       // signed-in user can retry the callable; deleting a missing Auth user is
