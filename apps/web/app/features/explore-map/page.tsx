@@ -41,11 +41,6 @@ const FAQS = [
       "Open More, then Ports, to see the stops on your saved itinerary. Each available port guide includes cruise-specific context and a map snapshot.",
   },
   {
-    question: "Do CruiseKit maps need my location?",
-    answer:
-      "No. Saved-itinerary route visuals and port-guide map snapshots work without tracking your precise location.",
-  },
-  {
     question: "Can I browse every port in the app?",
     answer:
       "The app's Ports area focuses on stops from your saved itinerary. The CruiseKit website remains available for browsing the wider port-guide library.",
@@ -77,7 +72,6 @@ export default function ExploreMapPage() {
           doesNot={[
             "Present a separate Explore tab or live pin-browsing surface.",
             "Provide turn-by-turn directions or paid route APIs.",
-            "Track precise user location for itinerary planning.",
             "Show unrelated destinations in the app's saved-itinerary Ports list.",
           ]}
           faqs={FAQS}

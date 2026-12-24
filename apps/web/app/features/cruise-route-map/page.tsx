@@ -43,7 +43,7 @@ const FAQS = [
   {
     question: "Does CruiseKit use live directions?",
     answer:
-      "No. CruiseKit route maps are for planning and discovery, not live directions, turn-by-turn instructions, or user-location tracking.",
+      "No. CruiseKit route maps are for planning and discovery, not live directions or turn-by-turn instructions.",
   },
   {
     question: "Can I tap a port to see a guide?",
@@ -82,7 +82,6 @@ export default function CruiseRouteMapPage() {
           doesNot={[
             "Provide turn-by-turn directions.",
             "Use paid directions, route, or places APIs.",
-            "Track precise user location for route planning.",
             "Download offline map tiles for route guidance.",
           ]}
           faqs={FAQS}

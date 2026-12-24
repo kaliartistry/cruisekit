@@ -78,7 +78,6 @@ export default function CruisePortGuidesPage() {
             "Replace local maps or official cruise-line instructions.",
             "Provide turn-by-turn directions.",
             "Require a live map provider for every port guide view.",
-            "Request location permission for guide cards.",
           ]}
           faqs={FAQS}
           relatedLinks={[

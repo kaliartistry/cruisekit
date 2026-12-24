@@ -81,7 +81,7 @@ const CAPABILITIES: Capability[] = [
   {
     title: "Share MyCrew check-ins",
     description:
-      "Open Crew check-in under More to share manual MyCrew status updates without constant location tracking.",
+      "Open Crew check-in under More to share manual MyCrew status updates with your crew.",
     icon: Users,
     href: "/cruise-group-check-in-app",
   },

@@ -138,8 +138,8 @@ export default function AboutPage() {
                 </span>
                 <span>
                   <strong className="text-navy">MyCrew</strong> &mdash; Open
-                  Crew check-in under More to share manual status updates
-                  without constant location tracking.
+                  Crew check-in under More to share manual status updates with
+                  your crew.
                 </span>
               </li>
             </ul>

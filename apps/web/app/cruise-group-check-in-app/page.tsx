@@ -151,9 +151,9 @@ const FAQS = [
       "No. CruiseKit is independent and is not an official cruise line app. Travelers should still use official cruise line and onboard sources for sailing-specific services, announcements, account details, dining, and all-aboard instructions.",
   },
   {
-    question: "Does a group check-in app need constant location tracking?",
+    question: "How does MyCrew check-in work?",
     answer:
-      "No. Many cruise groups only need intentional status updates and shared day context. CruiseKit positions MyCrew around lightweight check-ins rather than making the product a constant tracking tool.",
+      "MyCrew uses check-ins that members enter themselves, plus shared day context.",
   },
 ];
 

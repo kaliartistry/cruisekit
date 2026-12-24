@@ -35,7 +35,6 @@ Important product boundaries:
 - Port guide snapshot cards are custom visuals and do not require live map tiles.
 - The mobile app uses MyDay, Spend, and More tabs; saved-itinerary Ports and manual MyCrew check-ins are under More.
 - Map-style app features use saved-itinerary route context and static port-guide snapshots, not a separate Explore tab or live pin-browsing surface.
-- CruiseKit does not request location permission for port guide snapshot cards.
 - CruiseKit does not sell unsupported offers or hide core launch planning features behind a paywall.
 
 App availability:

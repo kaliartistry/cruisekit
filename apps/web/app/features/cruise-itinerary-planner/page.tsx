@@ -77,7 +77,7 @@ export default function CruiseItineraryPlannerPage() {
           doesNot={[
             "Sell fake affiliate links or unsupported offers.",
             "Gate core launch planning tools behind a paywall.",
-            "Provide live directions or user-location tracking.",
+            "Provide live directions or turn-by-turn navigation.",
             "Use expensive map APIs for simple route and guide visuals.",
           ]}
           faqs={FAQS}
