@@ -127,7 +127,7 @@ const FAQS = [
   {
     question: "What is CruiseKit best used for?",
     answer:
-      "CruiseKit is useful for estimating the full trip cost beyond the advertised fare, keeping a saved itinerary and cruise-day plans organized, tracking onboard purchases, opening port context, and sharing manual MyCrew check-ins.",
+      "CruiseKit is useful for estimating the full trip cost beyond the advertised fare, keeping a saved itinerary and cruise-day plans organized, tracking onboard purchases, opening port context, and sharing MyCrew check-ins.",
   },
   {
     question: "Is CruiseKit free?",
@@ -273,7 +273,7 @@ export default function WhatIsCruiseKitPage() {
                 <p>
                   Cruise planning usually starts with a fare, but the real trip
                   includes gratuities, taxes, WiFi, drinks, excursions, port
-                  spending, daily schedules, itinerary stops, and manual
+                  spending, daily schedules, itinerary stops, and
                   MyCrew check-ins. CruiseKit brings those planning jobs into
                   one cruise-specific toolkit.
                 </p>

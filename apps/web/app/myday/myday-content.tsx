@@ -105,7 +105,7 @@ const TABS = [
     features: [
       "Manage your saved cruise and itinerary",
       "Open guides for ports on your itinerary",
-      "Share manual MyCrew status check-ins",
+      "Share MyCrew status check-ins",
       "Review sources and planning methodology",
       "Open settings, privacy, and help",
     ],
