@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/lib/firebase/auth";
 import AnalyticsLoader from "@/components/shared/analytics-loader";
@@ -7,24 +7,29 @@ import UtmLandingTracker from "@/components/shared/utm-landing-tracker";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/config/app-store-urls";
 import { CRUISEKIT_DESCRIPTION, CRUISEKIT_TAGLINE } from "@/lib/config/brand-facts";
 
-const jakarta = Plus_Jakarta_Sans({
+// Self-hosted variable fonts (latin subset). Do not use next/font/google here:
+// it fetches from Google at build time, which intermittently breaks the build.
+const jakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "400 800",
+  style: "normal",
   display: "swap",
 });
 
-const inter = Inter({
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  style: "normal",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
+const jetbrains = localFont({
+  src: "./fonts/jetbrains-mono-latin.woff2",
   variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  style: "normal",
   display: "swap",
 });
 

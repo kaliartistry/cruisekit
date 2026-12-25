@@ -1,5 +1,18 @@
 # CruiseKit Shared Agent Handoff — Web and Backend
 
+## 2026-12-23 — web fonts self-hosted (ops-board #161), not merged
+
+Branch `claude/admiring-dirac-r2mnr3` on main `44d83cb4`, replacing PR #95
+(`42698aec`), which conflicted with main in this file only. The scheduled Pages
+builds on Dec 20, Dec 23 and Dec 25 failed because `next/font/google` fetches fonts at
+build time. `apps/web/app/layout.tsx` now uses `next/font/local` with three
+latin variable `.woff2` files in `apps/web/app/fonts/` (the same bytes the
+Google build emitted, plus OFL licenses). Do not reintroduce `next/font/google`.
+Only the latin subset is vendored; other scripts use the fallback font.
+`pr-checks.yml` gains a separate build-only `web-build` job. The existing
+`checks` job still fails on main's overdue price facts (ops-board #139).
+No merge and no deploy.
+
 ## 2026-12-23 — group access rules tightened in draft (ops-board #163)
 
 `findGroupByInvite` now writes a 10-minute join pass to `groupJoinPasses/{uid}`
