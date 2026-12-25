@@ -21,7 +21,8 @@ on:
     # Guarded publish-candidate report, no commit or deploy.
     - cron: "17 13 * * 1,3,5"
     # Weekly report-only cruise-line ingest pass.
-    - cron: "34 11 * * 1"
+    # Parked per kaliartistry/ops-board#82; restore the next line to re-enable.
+    # - cron: "34 11 * * 1"
     # Weekly live website launch-readiness check.
     - cron: "43 14 * * 5"
     # Monthly cruise-line coverage report.
